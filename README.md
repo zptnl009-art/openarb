@@ -1,10 +1,12 @@
 # OpenArb Research
 
+[![CI](https://github.com/zptnl009-art/openarb/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/zptnl009-art/openarb/actions/workflows/ci.yml)
+
 **An open-source, simulation-first Web3 arbitrage research toolkit.**
 
 OpenArb aims to make cross-venue market research reproducible and accessible to independent developers. Instead of treating a price gap as profit, it makes fees, indicative slippage, quoted liquidity, timestamp alignment and fixed costs explicit. The long-term goal is a modular CEX/DEX and cross-chain research platform with independently testable integrations.
 
-**Status: v0.1.0 — early prototype.** The current implementation reads historical or synthetic CSV snapshots. It does not connect to exchanges or blockchains, trade, hold assets, sign transactions, or promise returns. No live data, community adoption, audits or production deployments are claimed.
+**Status: v0.1.0 — early prototype.** The core reads historical or synthetic CSV snapshots. An experimental opt-in command captures public ETH/USD order books from two centralized exchanges. No blockchain integration, trading, custody, signing or return guarantees are provided. Live endpoint availability has not been independently verified; no community adoption, audits or production deployments are claimed.
 
 ## Quick start
 
@@ -35,7 +37,12 @@ On Windows, use `py -3` instead of `python` if needed. For an editable install (
 - Deterministic independent-snapshot replay, JSON CLI output and local browser dashboard.
 - Four-scenario cost sensitivity report with candidate survival ratio and per-snapshot results.
 - Strict CSV validation, bounded numeric inputs and order-independent handling of conflicting quotes.
-- Synthetic examples, automated tests, contributor guidance and CI configuration.
+- Experimental one-shot Coinbase and Kraken public order-book capture with receipt-time provenance and explicit fee assumptions.
+- Repository-local Codex review and release-readiness skills; synthetic examples, automated tests and contributor guidance.
+
+## Optional public market-data capture
+
+See [public capture guide](docs/public-capture.md) for the one-shot read-only command, endpoint documentation, timing limitations, and CSV/metadata format. This opt-in command is not a streaming feed or a live-trading system. The default examples and CI remain offline.
 
 ## Data contract
 
@@ -70,7 +77,7 @@ Compare baseline, wider per-leg slippage, higher fixed cost and both together on
 ## Architecture
 
 ```text
-CSV / future read-only adapters
+CSV / experimental public CEX capture
           ↓
 Normalized Quote model → freshness / depth / network checks
           ↓
@@ -84,5 +91,7 @@ See [architecture](docs/architecture.md), [roadmap](ROADMAP.md), [contributing](
 ## Community and governance
 
 This is a new project seeking contributors, not an established ecosystem dependency. Useful contributions include data adapters, quote normalization fixtures, test cases, documentation and reproducibility improvements. See the contribution guide before opening a pull request. The project is released under the [MIT license](LICENSE).
+
+Maintainers can use the repository-local [review skill](.agents/skills/openarb-review/SKILL.md) and [release skill](.agents/skills/openarb-release/SKILL.md) with Codex to standardize checks. They are documented manual workflows, not deployed autonomous agents.
 
 No OpenAI affiliation, funding or endorsement is implied.

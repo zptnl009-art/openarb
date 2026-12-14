@@ -10,11 +10,13 @@ Stages are proposed targets, not delivery commitments. Features marked complete 
 - [x] Four-scenario cost sensitivity analysis (independent snapshots)
 - [x] Bounded CSV parsing and deterministic conflict rejection
 
-## v0.2 — reproducible read-only market data (planned)
-- [ ] CEX public order-book adapters with timestamp and rate-limit handling
+## v0.2 — reproducible read-only market data (in progress)
+- [x] Experimental one-shot Coinbase/Kraken ETH/USD book capture with explicit receipt timestamps, fees and offline fixture tests
+- [ ] Verify public endpoints in a live environment; add exchange event provenance, rate-limit handling and broader market coverage
 - [ ] DEX quote adapter with contract/token identity verification, block provenance and size-aware quotes
 - [ ] Explicit fee-inclusion conventions and fixtures for both adapter types
-- [ ] Capture/replay format with schema version and source metadata
+- [x] CSV capture with schema-versioned JSON source metadata
+- [ ] Unified capture/replay schema with exchange event timestamps and DEX provenance
 
 Exit criterion: recorded fixtures produce reproducible results offline; malformed, stale and inconsistent quotes fail closed.
 
