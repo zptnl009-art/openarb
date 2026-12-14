@@ -13,6 +13,10 @@ def number(value, name='value') -> Decimal:
         raise ValueError(f'{name} must be a finite decimal') from exc
     if not n.is_finite():
         raise ValueError(f'{name} must be finite')
+    if len(n.as_tuple().digits) > 28 or (n and not -18 <= n.adjusted() <= 18):
+        raise ValueError(f'{name} exceeds supported decimal bounds')
+    if not n:
+        return D(0)
     return n
 
 @dataclass(frozen=True)
@@ -29,10 +33,11 @@ class Quote:
     kind: str = 'cex'
 
     def __post_init__(self):
-        if type(self.timestamp) is not int or self.timestamp < 0:
-            raise ValueError('timestamp must be a nonnegative Unix second')
-        if not self.venue.strip() or not self.market.strip() or not self.network.strip():
-            raise ValueError('venue, market and network are required')
+        if type(self.timestamp) is not int or not 0 <= self.timestamp <= 253402300799:
+            raise ValueError('timestamp must be a Unix second between 1970 and 9999')
+        for label in (self.venue, self.market, self.network):
+            if not isinstance(label, str) or not 1 <= len(label) <= 128 or label != label.strip() or not label.isprintable():
+                raise ValueError('venue, market and network must be printable, trimmed labels')
         if self.kind not in ('cex', 'dex'):
             raise ValueError('kind must be cex or dex')
         for name in ('bid', 'ask', 'bid_size', 'ask_size', 'fee_bps'):
@@ -81,14 +86,21 @@ def scan(quotes, settings: Settings, now: int) -> list[Opportunity]:
     Cross-network routes are deliberately excluded until settlement is modeled.
     """
     latest = {}
+    conflicts = set()
     for q in quotes:
         if not 0 <= now-q.timestamp <= settings.max_age:
             continue
         key = (q.market,q.network,q.venue)
         if key not in latest or q.timestamp > latest[key].timestamp:
             latest[key] = q
+            conflicts.discard(key)
+        elif q.timestamp == latest[key].timestamp and q != latest[key]:
+            conflicts.add(key)
+    eligible = [q for key,q in latest.items() if key not in conflicts]
+    if len(eligible) > 200:
+        raise ValueError('snapshot exceeds 200 distinct venue/market/network observations')
     results = []
-    for buy, sell in permutations(latest.values(), 2):
+    for buy, sell in permutations(eligible, 2):
         if buy.venue == sell.venue or (buy.market,buy.network) != (sell.market,sell.network):
             continue
         if abs(buy.timestamp-sell.timestamp) > settings.max_skew:

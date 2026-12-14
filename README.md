@@ -13,6 +13,7 @@ Requires Python 3.11 or newer; no third-party runtime dependencies. From the rep
 ```sh
 python -m openarb scan
 python -m openarb replay
+python -m openarb stress
 python -m openarb serve
 ```
 
@@ -32,6 +33,8 @@ On Windows, use `py -3` instead of `python` if needed. For an editable install (
 - Decimal-based fee and slippage calculations; fixed costs and minimum net threshold.
 - Depth, timestamp freshness and inter-venue skew filters; cross-network routes excluded.
 - Deterministic independent-snapshot replay, JSON CLI output and local browser dashboard.
+- Four-scenario cost sensitivity report with candidate survival ratio and per-snapshot results.
+- Strict CSV validation, bounded numeric inputs and order-independent handling of conflicting quotes.
 - Synthetic examples, automated tests, contributor guidance and CI configuration.
 
 ## Data contract
@@ -39,6 +42,8 @@ On Windows, use `py -3` instead of `python` if needed. For an editable install (
 CSV fields: `timestamp,venue,market,bid,ask,bid_size,ask_size,fee_bps,network,kind`.
 
 Use Unix seconds (UTC), decimal prices denominated in the quote asset, sizes in base units, fees in basis points and `cex` or `dex` for kind. Use the **same base and quote asset identity**, units and network for comparable rows; token symbols alone do not prove equivalence. The importer accepts one market per dataset. For DEX rows, supply a size-aware indicative bid and ask and do not count a fee twice if it is already embedded in the quote. The built-in CSV is fictional, not historical market evidence.
+
+CSV files are limited to 8 MiB and 20,000 data rows; a scan accepts at most 200 distinct eligible observations. Labels must be printable and trimmed. Numeric values use at most 28 significant digits and nonzero adjusted exponents from -18 to 18. Identical duplicate quotes are harmless; contradictory observations at the same latest timestamp cause that venue to be excluded rather than selected by input order.
 
 ## Model
 
@@ -53,6 +58,14 @@ net_bps  = net / paid × 10,000
 ```
 
 Only positive-net routes meeting all filters are emitted. This is an indicative pre-funded inventory model, not an execution simulator; no partial fills, rebalancing, inventory constraints, market impact beyond the inputs, MEV, latency races, bridge risk, chain finality or real settlement are modeled. Replay frames are independent, so adding their net estimates is not portfolio P&L. Do not use this prototype to make live trading decisions.
+
+## Cost sensitivity research
+
+```sh
+python -m openarb stress --stress-slippage-bps 10 --stress-fixed-cost 5
+```
+
+Compare baseline, wider per-leg slippage, higher fixed cost and both together on identical snapshots. The increments are user-controlled hypothetical assumptions, not observed market conditions. The survival ratio measures which baseline candidate routes remain qualified under combined stress; it is not a probability of success or an investment return. See [reproducible experiment guide](docs/research-experiment.md).
 
 ## Architecture
 

@@ -7,6 +7,8 @@ Stages are proposed targets, not delivery commitments. Features marked complete 
 - [x] Fee-aware pair screening, quote age/skew/depth filters
 - [x] Independent historical snapshot replay and local dashboard
 - [x] Synthetic dataset, unit and HTTP tests, CI configuration
+- [x] Four-scenario cost sensitivity analysis (independent snapshots)
+- [x] Bounded CSV parsing and deterministic conflict rejection
 
 ## v0.2 — reproducible read-only market data (planned)
 - [ ] CEX public order-book adapters with timestamp and rate-limit handling
@@ -19,7 +21,7 @@ Exit criterion: recorded fixtures produce reproducible results offline; malforme
 ## v0.3 — simulation and risk modeling (planned)
 - [ ] Inventory and balance constraints, partial fills, order-book depth and AMM impact
 - [ ] Chain-specific fee estimates and gas conversion with provenance
-- [ ] Latency, failed fills, inventory rebalance and conservative stress scenarios
+- [ ] Latency, failed fills, inventory rebalance and extended stress scenarios
 - [ ] Portfolio replay with documented assumptions and benchmarks
 
 Exit criterion: simulation reconciles all balances and costs under deterministic tests.
