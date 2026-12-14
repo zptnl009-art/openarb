@@ -1,2 +1,75 @@
-# openarb
-Open-source Web3 arbitrage research and simulation platform
+# OpenArb Research
+
+**An open-source, simulation-first Web3 arbitrage research toolkit.**
+
+OpenArb aims to make cross-venue market research reproducible and accessible to independent developers. Instead of treating a price gap as profit, it makes fees, indicative slippage, quoted liquidity, timestamp alignment and fixed costs explicit. The long-term goal is a modular CEX/DEX and cross-chain research platform with independently testable integrations.
+
+**Status: v0.1.0 — early prototype.** The current implementation reads historical or synthetic CSV snapshots. It does not connect to exchanges or blockchains, trade, hold assets, sign transactions, or promise returns. No live data, community adoption, audits or production deployments are claimed.
+
+## Quick start
+
+Requires Python 3.11 or newer; no third-party runtime dependencies. From the repository root:
+
+```sh
+python -m openarb scan
+python -m openarb replay
+python -m openarb serve
+```
+
+Open `http://127.0.0.1:8765` in your browser to explore the included **synthetic** CEX/DEX snapshots, candidate routes and itemized costs. Stop the local server with Ctrl+C. Do not expose this development server to the internet.
+
+```sh
+python -m openarb replay --csv examples/synthetic_quotes.csv --quantity 1 --slippage-bps 5 --fixed-cost 2 --min-net 1
+python -m unittest discover -s tests -v
+```
+
+On Windows, use `py -3` instead of `python` if needed. For an editable install (optional): `python -m pip install -e .`.
+
+## Implemented features
+
+- Typed quote model and CSV adapter interface for normalized CEX/DEX quotes.
+- Directed buy/sell screening using executable-side bid/ask quotes, not mid-prices.
+- Decimal-based fee and slippage calculations; fixed costs and minimum net threshold.
+- Depth, timestamp freshness and inter-venue skew filters; cross-network routes excluded.
+- Deterministic independent-snapshot replay, JSON CLI output and local browser dashboard.
+- Synthetic examples, automated tests, contributor guidance and CI configuration.
+
+## Data contract
+
+CSV fields: `timestamp,venue,market,bid,ask,bid_size,ask_size,fee_bps,network,kind`.
+
+Use Unix seconds (UTC), decimal prices denominated in the quote asset, sizes in base units, fees in basis points and `cex` or `dex` for kind. Use the **same base and quote asset identity**, units and network for comparable rows; token symbols alone do not prove equivalence. The importer accepts one market per dataset. For DEX rows, supply a size-aware indicative bid and ask and do not count a fee twice if it is already embedded in the quote. The built-in CSV is fictional, not historical market evidence.
+
+## Model
+
+For quantity `q`, buy ask `a`, sell bid `b`, slippage rate `s`, buy/sell fee rates `fb` and `fs`, and quote-currency fixed cost `c`:
+
+```text
+paid     = q × a × (1 + s)
+received = q × b × (1 - s)
+fees     = paid × fb + received × fs
+net      = received - paid - fees - c
+net_bps  = net / paid × 10,000
+```
+
+Only positive-net routes meeting all filters are emitted. This is an indicative pre-funded inventory model, not an execution simulator; no partial fills, rebalancing, inventory constraints, market impact beyond the inputs, MEV, latency races, bridge risk, chain finality or real settlement are modeled. Replay frames are independent, so adding their net estimates is not portfolio P&L. Do not use this prototype to make live trading decisions.
+
+## Architecture
+
+```text
+CSV / future read-only adapters
+          ↓
+Normalized Quote model → freshness / depth / network checks
+          ↓
+Fee-aware scanner → independent snapshot replay
+          ↓
+JSON CLI / localhost research dashboard
+```
+
+See [architecture](docs/architecture.md), [roadmap](ROADMAP.md), [contributing](CONTRIBUTING.md), [security](SECURITY.md) and [maintainer automation plan](docs/maintainer-automation.md).
+
+## Community and governance
+
+This is a new project seeking contributors, not an established ecosystem dependency. Useful contributions include data adapters, quote normalization fixtures, test cases, documentation and reproducibility improvements. See the contribution guide before opening a pull request. The project is released under the [MIT license](LICENSE).
+
+No OpenAI affiliation, funding or endorsement is implied.

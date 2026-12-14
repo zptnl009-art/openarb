@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openarb-research"
+version = "0.1.0"
+description = "Open-source Web3 arbitrage research and paper simulation toolkit"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+dependencies = []
+
+[project.scripts]
+openarb = "openarb.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["openarb*"]
+
+[tool.setuptools.package-data]
+openarb = ["*.html", "*.csv"]

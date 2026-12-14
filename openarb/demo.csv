@@ -1,0 +1,11 @@
+timestamp,venue,market,bid,ask,bid_size,ask_size,fee_bps,network,kind
+1760000000,Demo CEX A,ETH/USDC,2499,2500,8,8,10,ethereum,cex
+1760000000,Demo DEX B,ETH/USDC,2520,2521,6,6,30,ethereum,dex
+1760000000,Demo CEX C,ETH/USDC,2501,2502,9,9,10,ethereum,cex
+1760000000,Demo L2,ETH/USDC,2540,2541,5,5,10,arbitrum,dex
+1760000060,Demo CEX A,ETH/USDC,2500,2501,8,8,10,ethereum,cex
+1760000060,Demo DEX B,ETH/USDC,2504,2505,6,6,30,ethereum,dex
+1760000060,Demo CEX C,ETH/USDC,2501,2502,9,9,10,ethereum,cex
+1760000120,Demo CEX A,ETH/USDC,2490,2491,8,8,10,ethereum,cex
+1760000120,Demo DEX B,ETH/USDC,2525,2526,0.2,0.2,30,ethereum,dex
+1760000120,Demo CEX C,ETH/USDC,2510,2511,9,9,10,ethereum,cex
